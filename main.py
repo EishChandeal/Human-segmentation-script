@@ -32,9 +32,8 @@ def visualize(image, mask, weight=0.6):
     return cv.addWeighted(image, weight, pseudo_img, 1 - weight, 0)
 
 def run_segmentation(input_path, output_path):
-
     model_path = hf_hub_download(
-        repo_id="opencv/human_segmentation_pphumanseg", 
+        repo_id="opencv/human_segmentation_pphumanseg",
         filename="human_segmentation_pphumanseg_2023mar.onnx"
     )
     model = PPHumanSeg(modelPath=model_path)
@@ -43,21 +42,13 @@ def run_segmentation(input_path, output_path):
     if image is None:
         print("Error: Could not load image.")
         return
-    
-    h, w = image.shape[:2]
-    
-    
-    image_rgb = cv.cvtColor(image, cv.COLOR_BGR2RGB)
-   
-    input_blob = cv.resize(image_rgb, (192, 192))
-    result = model.infer(input_blob)
-   
-    mask = cv.resize(result[0, :, :], (w, h), interpolation=cv.INTER_NEAREST)
-    vis_result_rgb = visualize(image_rgb, mask)
 
-    final_output = cv.cvtColor(vis_result_rgb, cv.COLOR_RGB2BGR)
-    
-    cv.imwrite(output_path, final_output)
+    result = model.infer(image)     # (1, H, W) mask, values 0 or 1
+    mask = result[0]                # (H, W)
+
+    vis_result_rgb = visualize(image, mask)
+
+    cv.imwrite(output_path, vis_result_rgb)
     print(f"Done! Result saved to {output_path}")
 
 if __name__ == "__main__":
