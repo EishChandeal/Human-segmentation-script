@@ -22,12 +22,10 @@ def visualize(image, mask, weight=0.6):
     """Blends the segmentation mask with the original image"""
     color_map = get_color_map_list()
     
-
     c1 = cv.LUT(mask, color_map[:, 0])
     c2 = cv.LUT(mask, color_map[:, 1])
     c3 = cv.LUT(mask, color_map[:, 2])
     pseudo_img = np.dstack((c1, c2, c3))
-
 
     return cv.addWeighted(image, weight, pseudo_img, 1 - weight, 0)
 
